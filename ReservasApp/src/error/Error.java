@@ -5,6 +5,6 @@ import java.util.HashMap;
 public class Error {
     public void Errors(){
         HashMap<String, String> errors = new HashMap<>();
-        errors.put("404", "");
+        errors.put("400", "");
     }
 }

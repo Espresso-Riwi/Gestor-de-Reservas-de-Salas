@@ -22,16 +22,22 @@ public class UserService {
         return userRepository.getUserById(id);
     }
 
-    public String createUser(User user){
+    public HashMap<String, String> createUser(User user){
+        HashMap<String, String> response = new HashMap<>();
         if (userRepository.getUserById(user.getUser_id()) != null){
-            return "There is a user created with that dni";
+            response.put("message", "There is a user created with that dni");
+//          response.put("StatusCode", "409");
+            return response;
         }
 
         if (userRepository.createUser(user) == null){
-            return "There is a problem creating the user";
+            response.put("message", "There is a problem creating the user");
+//            response.put("StatusCode", "400");
         }else {
-            return "User created successfully";
+            response.put("message", "User created successfully");
+//            response.put("StatusCode", "200");
         }
+        return response;
     }
 
 }

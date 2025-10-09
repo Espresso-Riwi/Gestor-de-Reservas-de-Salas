@@ -2,6 +2,10 @@ package view.User;
 
 
 import controller.UserController;
+import dao.User.UserIMP;
+import dao.User.UserRepository;
+import model.User;
+import service.UserService;
 import util.ViewMessages;
 
 public class UserMenu {
@@ -9,7 +13,7 @@ public class UserMenu {
     private UserView userView;
 
     public UserMenu(UserView userView){
-        this.userView = userView;
+       this.userView = userView;
     }
 
     public void userMenu(){
@@ -18,6 +22,7 @@ public class UserMenu {
 
         switch (option){
             case "Create an user":
+                userView.createUser();
                 break;
             case "Show user reserves":
                 break;

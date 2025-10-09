@@ -112,4 +112,45 @@ public class UserIMP implements UserRepository{
     }
 
 
+    @Override
+    public User findByDni(String dni) {
+        String sql = "SELECT * FROM user WHERE dni = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, dni);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return new User(
+                            rs.getString("name"),
+                            rs.getString("dni"),
+                            rs.getString("email")
+                    );
+                }
+                return null; // 404 Not Found
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    @Override
+    public User findByEmail(String email) {
+        String sql = "SELECT * FROM user WHERE email = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return new User(
+                            rs.getString("name"),
+                            rs.getString("dni"),
+                            rs.getString("email")
+                    );
+                }
+                return null; // 404 Not Found
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 }

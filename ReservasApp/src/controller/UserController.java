@@ -26,6 +26,10 @@ public class UserController {
                 throw new BadRequestException("Invalid or missing data");
             }
 
+            if (Validations.userExist(dni)){
+                return HttpResponse.buildResponse("User with this DNI already exists", 409);
+            }
+
             User user = new User(name, dni, email);
 
             User created = userService.createUser(user);

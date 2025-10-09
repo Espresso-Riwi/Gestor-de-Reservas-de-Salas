@@ -14,16 +14,10 @@ import java.util.Map;
 
 public class UserView {
 
-    private Connection connection;
+    private UserController userController;
 
-    public UserView(Connection connection){
-        this.connection = connection;
-    }
-
-    public UserController getUserController() {
-        UserRepository repo = new UserIMP(connection);
-        UserService service = new UserService(repo);
-        return new UserController(service);
+    public UserView(UserController userController){
+        this.userController = userController;
     }
 
     public void createUser(){
@@ -43,13 +37,13 @@ public class UserView {
             email = ViewMessages.showInput("Enter your Email: ", "User Email").trim();
         }while (!Validations.isValidEmail(email));
 
-        Map<String, Object> response = getUserController().createUser(name, dni, email);
+        Map<String, Object> response = userController.createUser(name, dni, email);
         String serverResponse = response.get("body").toString();
         ViewMessages.showInfoMessage(serverResponse, "Response");
     }
 
     public void showAllUsers(){
-        Map<String, Object> response = getUserController().getAllUsers();
+        Map<String, Object> response = userController.getAllUsers();
         String serverResponse = response.get("body").toString();
         ViewMessages.showInfoMessage(serverResponse, "All users");
     }

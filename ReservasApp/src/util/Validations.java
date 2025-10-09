@@ -1,6 +1,17 @@
 package util;
 
+import dao.User.UserIMP;
+import model.User;
+
+import java.sql.Connection;
+
 public class Validations {
+
+    private static Connection connection;
+
+    public Validations(Connection connection){
+        Validations.connection = connection;
+    }
 
     private static String REGEX_INTEGER = "^-?\\d+$";
     private static String REGEX_DOUBLE = "^-?\\d+(\\.\\d+)?$";
@@ -44,5 +55,17 @@ public class Validations {
         return status.equalsIgnoreCase("open") ||
                 status.equalsIgnoreCase("in_progress") ||
                 status.equalsIgnoreCase("closed");
+    }
+
+    public static boolean userExist(String dni){
+        UserIMP userIMP = new UserIMP(connection);
+        User user = userIMP.findByDni(dni);
+        return user != null;
+    }
+
+    public static boolean emailExist(String email){
+        UserIMP userIMP = new UserIMP(connection);
+        User user = userIMP.findByEmail(email);
+        return user != null;
     }
 }

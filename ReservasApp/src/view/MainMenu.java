@@ -12,13 +12,22 @@ public class MainMenu {
     }
 
     public void menu(){
-        String[] options = {"User"};
+        String[] options = {"User", "Exit"};
         String option = ViewMessages.showInputOptions("Choose an option", "Main Menu", options);
 
-        switch (option){
-            case "User":
-                userMenu.userMenu();
-                break;
+        boolean flag = true;
+
+        while (flag){
+            switch (option){
+                case "User":
+                    userMenu.userMenu();
+                    break;
+                case "Exit":
+                    flag = false;
+                    break;
+            }
         }
+
+
     }
 }

@@ -55,7 +55,7 @@ public class User {
 
     @Override
     public String toString() {
-        return "Name: "+name+"\nDNI: "+dni+"\nEmail: "+email;
+        return "Name: "+name+"\nDNI: "+dni+"\nEmail: "+email+"\n\n";
     }
 }
 

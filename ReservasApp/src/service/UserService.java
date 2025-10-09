@@ -14,31 +14,24 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public List<User> getAllUsers(){
-        return userRepository.getAllUsers();
+    public User createUser(User user) {
+        return userRepository.insert(user);
     }
 
-    public User getUserById(int id){
-        return userRepository.getUserById(id);
+    public User updateUser(User user) {
+        return userRepository.update(user);
     }
 
-    public HashMap<String, String> createUser(User user){
-        HashMap<String, String> response = new HashMap<>();
+    public boolean deleteUser(int id) {
+        return userRepository.delete(id);
+    }
 
-        if (userRepository.getUserById(user.getUser_id()) != null){
-            response.put("message", "There is a user created with that dni");
-            response.put("StatusCode", "409");
-            return response;
-        }
+    public User getUserById(int id) {
+        return userRepository.findById(id);
+    }
 
-        if (userRepository.createUser(user) == null){
-            response.put("message", "There is a problem creating the user");
-            response.put("StatusCode", "400");
-        }else {
-            response.put("message", "User created successfully");
-            response.put("StatusCode", "200");
-        }
-        return response;
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
     }
 
 }

@@ -1,11 +1,14 @@
 package controller;
 
+import error.BadRequestException;
+import http.HttpResponse;
 import model.User;
 import service.UserService;
 import util.Validations;
 
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 
 public class UserController {
     private UserService userService;
@@ -14,32 +17,89 @@ public class UserController {
         this.userService = userService;
     }
 
-    public HashMap<String, String> getAllUsers(){
-        HashMap<String, String> response = new HashMap<>();
-        List<User> userList = userService.getAllUsers();
+    public Map<String, Object> createUser(String name, String dni, String email) {
+        try {
+            if (name == null || dni == null || email == null ||
+                    !Validations.isValidName(name) ||
+                    !Validations.isInteger(dni) ||
+                    !Validations.isValidEmail(email)) {
+                throw new BadRequestException("Invalid or missing data");
+            }
 
-        if (userList.isEmpty()){
-            response.put("StatusCode", "204");
-        }else{
-            response.put("StatusCode", "200");
-            response.put("Data", userList.toString());
+            User user = new User(name, dni, email);
+
+            User created = userService.createUser(user);
+            return HttpResponse.buildResponse(created, 201);
+
+        } catch (Exception e) {
+            int status = HttpResponse.getStatusCode(e);
+            return HttpResponse.buildResponse(e.getMessage(), status);
         }
-        return response;
-
     }
 
-    public HashMap<String, String> createUser(User user){
+    public Map<String, Object> updateUser(String name, String dni, String email) {
+        try {
+            if (name == null || dni == null || email == null ||
+                    !Validations.isValidName(name) ||
+                    !Validations.isInteger(dni) ||
+                    !Validations.isValidEmail(email)) {
+                throw new BadRequestException("Invalid or missing data");
+            }
 
-        if (!Validations.isValidName(user.getName()) || !Validations.isInteger(user.getDni()) ||
-                !Validations.isPositive(user.getDni()) || !Validations.isValidEmail(user.getEmail())){
+            User user = new User(name, dni, email);
 
-            HashMap<String, String> response = new HashMap<>();
-            response.put("StatusCode", "400");
-            response.put("Message", "Invalid data");
-            return response;
+            User updated = userService.updateUser(user);
+            return HttpResponse.buildResponse(updated, 200);
+
+        } catch (Exception e) {
+            int status = HttpResponse.getStatusCode(e);
+            return HttpResponse.buildResponse(e.getMessage(), status);
         }
+    }
 
-        return userService.createUser(user);
+    public Map<String, Object> getUserById(int id) {
+        try {
+            if (!Validations.isPositiveWithNumber(id)) {
+                throw new BadRequestException("Invalid ID");
+            }
+
+            User user = userService.getUserById(id);
+            return HttpResponse.buildResponse(user, 200);
+
+        } catch (Exception e) {
+            int status = HttpResponse.getStatusCode(e);
+            return HttpResponse.buildResponse(e.getMessage(), status);
+        }
+    }
+
+    public Map<String, Object> getAllUsers() {
+        try {
+            List<User> users = userService.getAllUsers();
+
+            if (users == null || users.isEmpty()) {
+                return HttpResponse.buildResponse("No users found", 204); // o 404
+            }
+
+            return HttpResponse.buildResponse(users, 200);
+        } catch (Exception e) {
+            int status = HttpResponse.getStatusCode(e);
+            return HttpResponse.buildResponse(e.getMessage(), status);
+        }
+    }
+
+    public Map<String, Object> deleteUser(int id) {
+        try {
+            if (!Validations.isPositiveWithNumber(id)) {
+                throw new BadRequestException("Invalid ID");
+            }
+
+            userService.deleteUser(id);
+            return HttpResponse.buildResponse("User deleted successfully", 200);
+
+        } catch (Exception e) {
+            int status = HttpResponse.getStatusCode(e);
+            return HttpResponse.buildResponse(e.getMessage(), status);
+        }
     }
 
 }

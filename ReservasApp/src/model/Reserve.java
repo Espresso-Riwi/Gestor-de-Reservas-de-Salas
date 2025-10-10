@@ -1,22 +1,23 @@
 package model;
 
-import java.util.Date;
+import java.sql.Time;
+import java.sql.Date;
 
 public class Reserve {
     protected int id_Reserve;
     protected int id_Room;
     protected Date date;
-    protected Date start_Time;
-    protected Date end_Time;
-    protected User user;
+    protected Time start_Time;
+    protected Time end_Time;
+    protected int user_id;
 
-    public Reserve(int id_Reserve, int id_Room, Date date, Date start_Time, Date end_Time, User user) {
+    public Reserve(int id_Reserve, int id_Room, Date date, Time start_Time, Time end_Time, int user_id) {
         setId_Reserve(id_Reserve);
         setId_Room(id_Room);
         setDate(date);
         setStart_Time(start_Time);
         setEnd_Time(end_Time);
-        setUser(user);
+        setUser_id(user_id);
     }
 
     public int getId_Reserve() {
@@ -43,28 +44,28 @@ public class Reserve {
         this.date = date;
     }
 
-    public Date getStart_Time() {
+    public Time getStart_Time() {
         return start_Time;
     }
 
-    public void setStart_Time(Date start_Time) {
+    public void setStart_Time(Time start_Time) {
         this.start_Time = start_Time;
     }
 
-    public Date getEnd_Time() {
+    public Time getEnd_Time() {
         return end_Time;
     }
 
-    public void setEnd_Time(Date end_Time) {
+    public void setEnd_Time(Time end_Time) {
         this.end_Time = end_Time;
     }
 
-    public User getUser() {
-        return user;
+    public int getUser_id() {
+        return user_id;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public void setUser_id(int user_id) {
+        this.user_id = user_id;
     }
 
     @Override

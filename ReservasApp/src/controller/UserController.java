@@ -1,6 +1,7 @@
 package controller;
 
 import error.BadRequestException;
+import error.ServiceException;
 import http.HttpResponse;
 import model.User;
 import service.UserService;
@@ -13,8 +14,10 @@ import java.util.Map;
 public class UserController {
     private UserService userService;
 
+
     public UserController(UserService userService){
         this.userService = userService;
+
     }
 
     public Map<String, Object> createUser(String name, String dni, String email) {
@@ -30,10 +33,19 @@ public class UserController {
                 return HttpResponse.buildResponse("User with this DNI already exists", 409);
             }
 
+            if (Validations.emailExist(email)){
+                return HttpResponse.buildResponse("User with this Email already exists", 409);
+            }
+
             User user = new User(name, dni, email);
 
             User created = userService.createUser(user);
-            return HttpResponse.buildResponse(created, 201);
+            if (created != null){
+                return HttpResponse.buildResponse("User was created successfully", 201);
+            }else{
+                throw new ServiceException("There is a problem with the server");
+            }
+
 
         } catch (Exception e) {
             int status = HttpResponse.getStatusCode(e);
@@ -101,6 +113,36 @@ public class UserController {
             return HttpResponse.buildResponse("User deleted successfully", 200);
 
         } catch (Exception e) {
+            int status = HttpResponse.getStatusCode(e);
+            return HttpResponse.buildResponse(e.getMessage(), status);
+        }
+    }
+
+    public Map<String, Object> getUserByDni(String dni) {
+        try{
+            if (!Validations.isPositive(dni) || !Validations.isInteger(dni)){
+                throw new BadRequestException("Invalid DNI");
+            }
+
+            User user = userService.getUserByDni(dni);
+            return HttpResponse.buildResponse(user, 200);
+
+        }catch (Exception e){
+            int status = HttpResponse.getStatusCode(e);
+            return HttpResponse.buildResponse(e.getMessage(), status);
+        }
+    }
+
+    public Map<String, Object> getUserByEmail(String email) {
+        try{
+            if (!Validations.isValidEmail(email) || email.trim().isEmpty()){
+                throw new BadRequestException("Invalid Email");
+            }
+
+            User user = userService.getUserByEmail(email);
+            return HttpResponse.buildResponse(user, 200);
+
+        }catch (Exception e){
             int status = HttpResponse.getStatusCode(e);
             return HttpResponse.buildResponse(e.getMessage(), status);
         }

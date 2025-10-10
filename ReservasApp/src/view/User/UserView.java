@@ -2,14 +2,9 @@ package view.User;
 
 
 import controller.UserController;
-import dao.User.UserIMP;
-import dao.User.UserRepository;
-import service.UserService;
 import util.Validations;
 import util.ViewMessages;
 
-
-import java.sql.Connection;
 import java.util.Map;
 
 public class UserView {
@@ -46,5 +41,29 @@ public class UserView {
         Map<String, Object> response = userController.getAllUsers();
         String serverResponse = response.get("body").toString();
         ViewMessages.showInfoMessage(serverResponse, "All users");
+    }
+
+    public void showUserByDni(){
+        String dni = null;
+
+        do {
+            dni = ViewMessages.showInput("Enter your DNI: ", "User DNI").trim();
+        }while (!Validations.isPositive(dni));
+
+        Map<String, Object> response = userController.getUserByDni(dni);
+        String serverResponse = response.get("body").toString();
+        ViewMessages.showInfoMessage(serverResponse, "User");
+    }
+
+    public void showUserByEmail(){
+        String email = null;
+
+        do {
+            email = ViewMessages.showInput("Enter your Email: ", "User Email").trim();
+        }while (!Validations.isValidEmail(email));
+
+        Map<String, Object> response = userController.getUserByEmail(email);
+        String serverResponse = response.get("body").toString();
+        ViewMessages.showInfoMessage(serverResponse, "User");
     }
 }

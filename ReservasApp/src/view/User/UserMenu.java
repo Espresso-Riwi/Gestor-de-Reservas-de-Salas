@@ -1,11 +1,5 @@
 package view.User;
 
-
-import controller.UserController;
-import dao.User.UserIMP;
-import dao.User.UserRepository;
-import model.User;
-import service.UserService;
 import util.ViewMessages;
 
 public class UserMenu {
@@ -17,7 +11,7 @@ public class UserMenu {
     }
 
     public void userMenu(){
-        String[] options = {"Create an user", "Show user reserves", "Show all users", "Show user by dni"};
+        String[] options = {"Create an user", "Show user reserves", "Show all users", "Show user by DNI", "Show user by Email"};
         String option = ViewMessages.showInputOptions("Choose an option", "Users Menu", options);
 
         switch (option){
@@ -29,7 +23,11 @@ public class UserMenu {
             case "Show all users":
                 userView.showAllUsers();
                 break;
-            case "Show user by dni":
+            case "Show user by DNI":
+                userView.showUserByDni();
+                break;
+            case "Show user by Email":
+                userView.showUserByEmail();
                 break;
         }
     }

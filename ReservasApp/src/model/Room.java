@@ -11,6 +11,11 @@ public class Room {
         setRoom_Description(room_Description);
     }
 
+    public Room(String room, String room_Description) {
+        setRoom(room);
+        setRoom_Description(room_Description);
+    }
+
     public int getId_room() {
         return id_room;
     }
@@ -37,6 +42,6 @@ public class Room {
 
     @Override
     public String toString() {
-        return "";
+        return "Room: "+room+"\nDescription: "+room_Description+"\n\n";
     }
 }

@@ -2,8 +2,6 @@ package service;
 
 import dao.User.UserRepository;
 import model.User;
-
-import java.util.HashMap;
 import java.util.List;
 
 public class UserService {
@@ -32,6 +30,14 @@ public class UserService {
 
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    public User getUserByDni(String dni){
+        return userRepository.findByDni(dni);
+    }
+
+    public User getUserByEmail(String email){
+        return userRepository.findByEmail(email);
     }
 
 }

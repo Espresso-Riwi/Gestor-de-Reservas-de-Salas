@@ -1,6 +1,8 @@
 package util;
 
+import dao.Room.RoomIMP;
 import dao.User.UserIMP;
+import model.Room;
 import model.User;
 
 import java.sql.Connection;
@@ -19,6 +21,7 @@ public class Validations {
     private static String REGEX_POSITIVENUMBERS = "^\\d+(\\.\\d+)?$";
     private static String REGEX_STRINGSWITHLENGTH = "^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]{1,50}$";
     private static String REGEX_VALIDEMAIL = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\n";
+    private static String REGEX_VALIDATETEXT = "^[a-zA-Z\\s\\-_\\.]+$\n";
 
     public static boolean isInteger(String number){
         return number.matches(REGEX_INTEGER);
@@ -48,6 +51,8 @@ public class Validations {
         return string.matches(REGEX_VALIDEMAIL.trim());
     }
 
+    public static boolean isValidText(String string){ return string.matches(REGEX_VALIDATETEXT.trim());}
+
     public static boolean isValidTicketStatus(String status) {
         if (status == null) {
             return false;
@@ -67,5 +72,10 @@ public class Validations {
         UserIMP userIMP = new UserIMP(connection);
         User user = userIMP.findByEmail(email);
         return user != null;
+    }
+    public static boolean roomExist(String room){
+        RoomIMP roomIMP = new RoomIMP(connection);
+        Room room1 = roomIMP.findRoomByName(room);
+        return room1 != null;
     }
 }

@@ -20,7 +20,7 @@ public class RoomIMP implements RoomRepository{
         try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
             stmt.setString(1, room.getRoom());
             stmt.setString(2, room.getRoom_Description());
-            stmt.setString(2, "available");
+            stmt.setString(3, "available");
             stmt.executeUpdate();
 
             try(ResultSet rs = stmt.getGeneratedKeys()){

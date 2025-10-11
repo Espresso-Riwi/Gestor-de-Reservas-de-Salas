@@ -33,8 +33,6 @@ public class RoomController {
                 return HttpResponse.buildResponse("Room with this number already exists", 409);
             }
 
-
-
             Room room1 = new Room(room, room_Description);
 
             Room created = roomService.createRoom(room1);

@@ -1,6 +1,7 @@
 package view;
 
 import util.ViewMessages;
+import view.Reserve.ReserveMenu;
 import view.Room.RoomMenu;
 import view.User.UserMenu;
 import view.User.UserView;
@@ -8,14 +9,16 @@ import view.User.UserView;
 public class MainMenu {
     private UserMenu userMenu;
     private RoomMenu roomMenu;
+    private ReserveMenu reserveMenu;
 
-    public MainMenu(UserMenu userMenu, RoomMenu roomMenu){
+    public MainMenu(UserMenu userMenu, RoomMenu roomMenu, ReserveMenu reserveMenu){
         this.userMenu = userMenu;
         this.roomMenu = roomMenu;
+        this.reserveMenu = reserveMenu;
     }
 
     public void menu(){
-        String[] options = {"User", "Room", "Exit"};
+        String[] options = {"User", "Room", "Reserve", "Exit"};
 
 
         boolean flag = true;
@@ -28,6 +31,9 @@ public class MainMenu {
                     break;
                 case "Room":
                     roomMenu.roomMenu();
+                    break;
+                case "Reserve":
+                    reserveMenu.reserveMenu();
                     break;
                 case "Exit":
                     flag = false;

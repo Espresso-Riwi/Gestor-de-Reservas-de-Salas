@@ -6,10 +6,13 @@ import java.sql.Date;
 public class Reserve {
     protected int id_Reserve;
     protected int id_Room;
+    protected String room;
     protected Date date;
     protected Time start_Time;
     protected Time end_Time;
     protected int user_id;
+    protected String dni;
+
 
     public Reserve(int id_Reserve, int id_Room, Date date, Time start_Time, Time end_Time, int user_id) {
         setId_Reserve(id_Reserve);
@@ -18,6 +21,31 @@ public class Reserve {
         setStart_Time(start_Time);
         setEnd_Time(end_Time);
         setUser_id(user_id);
+    }
+
+    public Reserve(String room, Date date, Time end_Time, Time start_Time, String dni) {
+        setRoom(room);
+        setDate(date);
+        setEnd_Time(end_Time);
+        setStart_Time(start_Time);
+        setDni(dni);
+    }
+
+
+    public String getRoom() {
+        return room;
+    }
+
+    public void setRoom(String room) {
+        this.room = room;
+    }
+
+    public String getDni() {
+        return dni;
+    }
+
+    public void setDni(String dni) {
+        this.dni = dni;
     }
 
     public int getId_Reserve() {

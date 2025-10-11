@@ -6,6 +6,7 @@ import model.Room;
 import model.User;
 
 import java.sql.Connection;
+import java.time.LocalTime;
 
 public class Validations {
 
@@ -77,5 +78,9 @@ public class Validations {
         RoomIMP roomIMP = new RoomIMP(connection);
         Room room1 = roomIMP.findRoomByName(room);
         return room1 != null;
+    }
+
+    public static boolean validateTime(LocalTime start_Time, LocalTime end_Time){
+        return start_Time.isBefore(end_Time);
     }
 }

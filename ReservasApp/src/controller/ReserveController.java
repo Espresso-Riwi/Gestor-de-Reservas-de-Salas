@@ -5,7 +5,6 @@ import error.NotFoundException;
 import error.ServiceException;
 import http.HttpResponse;
 import model.Reserve;
-import model.User;
 import service.ReserveService;
 import util.Validations;
 
@@ -18,14 +17,13 @@ import java.util.Map;
 
 public class ReserveController {
 
-    private ReserveService reserveService;
+    private final ReserveService reserveService;
 
     public ReserveController(ReserveService reserveService) {
         this.reserveService = reserveService;
     }
 
     public Map<String, Object> createReserve(String room, LocalDate date, LocalTime start_Time, LocalTime end_Time, String userDni) {
-
         try{
             if (room == null || date == null || start_Time == null || end_Time == null || userDni == null ||
                     !Validations.isPositive(room) ||
@@ -37,15 +35,15 @@ public class ReserveController {
             }
 
             if (!Validations.roomExist(room)){
-                return HttpResponse.buildResponse("Room with this number doesn't exist", 409);
+                throw new NotFoundException("Room with this number doesn't exist");
             }
 
             if (!Validations.validateTime(start_Time, end_Time)){
-                return HttpResponse.buildResponse("The start time needs to be minus than end time", 409);
+                throw new BadRequestException("The start time needs to be before end time");
             }
 
             if (!Validations.userExist(userDni)){
-                throw new NotFoundException("A user with that dni not exist in the app");
+                throw new NotFoundException("A user with that DNI does not exist");
             }
 
             Time newStart_Time = Time.valueOf(start_Time);
@@ -60,25 +58,25 @@ public class ReserveController {
             }else{
                 throw new ServiceException("There is a problem with the server");
             }
-        }catch (Exception e) {
+        } catch (BadRequestException | NotFoundException | ServiceException e) {
             int status = HttpResponse.getStatusCode(e);
             return HttpResponse.buildResponse(e.getMessage(), status);
+        } catch (Exception e) {
+            return HttpResponse.buildResponse("Internal server error", 500);
         }
     }
 
     public Map<String, Object> getAllReserves() {
         try {
-            List<Reserve> reserves =reserveService.findAll();
+            List<Reserve> reserves = reserveService.findAll();
 
             if (reserves == null || reserves.isEmpty()) {
-                return HttpResponse.buildResponse("No reserves found", 204); // o 404
+                return HttpResponse.buildResponse("No reserves found", 204);
             }
 
             return HttpResponse.buildResponse(reserves, 200);
         } catch (Exception e) {
-            int status = HttpResponse.getStatusCode(e);
-            return HttpResponse.buildResponse(e.getMessage(), status);
+            return HttpResponse.buildResponse("Internal server error", 500);
         }
     }
 }
-

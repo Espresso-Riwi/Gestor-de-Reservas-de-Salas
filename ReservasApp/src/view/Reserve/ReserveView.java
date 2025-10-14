@@ -9,7 +9,7 @@ import java.time.LocalTime;
 import java.util.Map;
 
 public class ReserveView {
-    private ReserveController reserveController;
+    private final ReserveController reserveController;
 
     public ReserveView(ReserveController reserveController) {
         this.reserveController = reserveController;
@@ -59,7 +59,8 @@ public class ReserveView {
             try {
                 end_Time = LocalTime.parse(endTimeInput);
                 if (!Validations.validateTime(start_Time, end_Time)){
-
+                    ViewMessages.showWarningMessage("End time must be after start time", "Warning");
+                    end_Time = null;
                 }
             } catch (Exception e) {
                 ViewMessages.showWarningMessage("Invalid time format. Use HH:MM", "Warning");
@@ -67,6 +68,9 @@ public class ReserveView {
             }
         } while (end_Time == null);
 
+        Map<String, Object> response = reserveController.createReserve(room, date, start_Time, end_Time, dni);
+        String serverResponse = response.get("body").toString();
+        ViewMessages.showInfoMessage(serverResponse, "Response");
     }
 
     public void showAllReserves(){

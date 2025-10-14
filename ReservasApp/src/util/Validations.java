@@ -2,6 +2,7 @@ package util;
 
 import dao.Room.RoomIMP;
 import dao.User.UserIMP;
+import error.DataAccessException;
 import model.Room;
 import model.User;
 
@@ -21,8 +22,8 @@ public class Validations {
     private static String REGEX_VALIDNAME = "^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]+$";
     private static String REGEX_POSITIVENUMBERS = "^\\d+(\\.\\d+)?$";
     private static String REGEX_STRINGSWITHLENGTH = "^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]{1,50}$";
-    private static String REGEX_VALIDEMAIL = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\n";
-    private static String REGEX_VALIDATETEXT = "^[a-zA-Z\\s\\-_\\.]+$\n";
+    private static String REGEX_VALIDEMAIL = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
+    private static String REGEX_VALIDATETEXT = "^[a-zA-Z\\s\\-_\\.]+$";
 
     public static boolean isInteger(String number){
         return number.matches(REGEX_INTEGER);
@@ -64,20 +65,39 @@ public class Validations {
     }
 
     public static boolean userExist(String dni){
-        UserIMP userIMP = new UserIMP(connection);
-        User user = userIMP.findByDni(dni);
-        return user != null;
+        try {
+            UserIMP userIMP = new UserIMP(connection);
+            User user = userIMP.findByDni(dni);
+            return user != null;
+        } catch (DataAccessException e) {
+            // Log error and return false to indicate user doesn't exist (safe default)
+            System.err.println("Error checking if user exists: " + e.getMessage());
+            return false;
+        }
     }
 
     public static boolean emailExist(String email){
-        UserIMP userIMP = new UserIMP(connection);
-        User user = userIMP.findByEmail(email);
-        return user != null;
+        try {
+            UserIMP userIMP = new UserIMP(connection);
+            User user = userIMP.findByEmail(email);
+            return user != null;
+        } catch (DataAccessException e) {
+            // Log error and return false to indicate email doesn't exist (safe default)
+            System.err.println("Error checking if email exists: " + e.getMessage());
+            return false;
+        }
     }
+
     public static boolean roomExist(String room){
-        RoomIMP roomIMP = new RoomIMP(connection);
-        Room room1 = roomIMP.findRoomByName(room);
-        return room1 != null;
+        try {
+            RoomIMP roomIMP = new RoomIMP(connection);
+            Room room1 = roomIMP.findRoomByName(room);
+            return room1 != null;
+        } catch (DataAccessException e) {
+            // Log error and return false to indicate room doesn't exist (safe default)
+            System.err.println("Error checking if room exists: " + e.getMessage());
+            return false;
+        }
     }
 
     public static boolean validateTime(LocalTime start_Time, LocalTime end_Time){

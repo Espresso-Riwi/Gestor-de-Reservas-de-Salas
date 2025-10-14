@@ -1,6 +1,7 @@
 package controller;
 
 import error.BadRequestException;
+import error.ConflictException;
 import error.ServiceException;
 import http.HttpResponse;
 import model.Room;
@@ -12,7 +13,7 @@ import java.util.Map;
 
 public class RoomController {
 
-    private RoomService roomService;
+    private final RoomService roomService;
 
     public RoomController(RoomService roomService){
         this.roomService = roomService;
@@ -30,7 +31,7 @@ public class RoomController {
             }
 
             if (Validations.roomExist(room)){
-                return HttpResponse.buildResponse("Room with this number already exists", 409);
+                throw new ConflictException("Room with this number already exists");
             }
 
             Room room1 = new Room(room, room_Description);
@@ -41,11 +42,12 @@ public class RoomController {
             }else{
                 throw new ServiceException("There is a problem with the server");
             }
-        }catch (Exception e) {
+        } catch (BadRequestException | ConflictException | ServiceException e) {
             int status = HttpResponse.getStatusCode(e);
             return HttpResponse.buildResponse(e.getMessage(), status);
+        } catch (Exception e) {
+            return HttpResponse.buildResponse("Internal server error", 500);
         }
-
     }
 
     public Map<String, Object> getAllRooms() {
@@ -57,24 +59,32 @@ public class RoomController {
             }
 
             return HttpResponse.buildResponse(rooms, 200);
-        }catch (Exception e) {
-            int status = HttpResponse.getStatusCode(e);
-            return HttpResponse.buildResponse(e.getMessage(), status);
+        } catch (Exception e) {
+            return HttpResponse.buildResponse("Internal server error", 500);
         }
     }
 
     public Map<String, Object> getRoomByName(String name) {
         try{
+            if (name == null || name.trim().isEmpty()) {
+                throw new BadRequestException("Room number is required");
+            }
+
+            if (!Validations.isPositive(name) || !Validations.isInteger(name)) {
+                throw new BadRequestException("Invalid room number format");
+            }
+
             Room room = roomService.getRoomByName(name);
 
             if (room == null){
-                return HttpResponse.buildResponse("No room found with that number", 204);
+                return HttpResponse.buildResponse("No room found with that number", 404);
             }
 
             return HttpResponse.buildResponse(room, 200);
-        }catch (Exception e) {
-            int status = HttpResponse.getStatusCode(e);
-            return HttpResponse.buildResponse(e.getMessage(), status);
+        } catch (BadRequestException e) {
+            return HttpResponse.buildResponse(e.getMessage(), 400);
+        } catch (Exception e) {
+            return HttpResponse.buildResponse("Internal server error", 500);
         }
     }
 }

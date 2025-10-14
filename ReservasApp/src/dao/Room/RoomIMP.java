@@ -1,5 +1,6 @@
 package dao.Room;
 
+import error.DataAccessException;
 import model.Room;
 
 import java.sql.*;
@@ -8,14 +9,14 @@ import java.util.List;
 
 public class RoomIMP implements RoomRepository{
 
-    private Connection connection;
+    private final Connection connection;
 
     public RoomIMP(Connection connection){
         this.connection = connection;
     }
 
     @Override
-    public Room insert(Room room) {
+    public Room insert(Room room) throws DataAccessException {
         String sql = "INSERT INTO room(room, room_description, status) VALUES (?, ?, ?);";
         try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
             stmt.setString(1, room.getRoom());
@@ -28,27 +29,24 @@ public class RoomIMP implements RoomRepository{
                     room.setId_room(rs.getInt(1));
                 }
             }
-
             return room;
-
-        }catch (SQLException e){
-            e.printStackTrace();
-            return null;
+        } catch (SQLException e){
+            throw new DataAccessException("Error inserting room: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public Room update(Room obj) {
-        return null;
+    public Room update(Room obj) throws DataAccessException {
+        throw new DataAccessException("Update method not implemented yet");
     }
 
     @Override
-    public boolean delete(int id) {
-        return false;
+    public boolean delete(int id) throws DataAccessException {
+        throw new DataAccessException("Delete method not implemented yet");
     }
 
     @Override
-    public Room findById(int id) {
+    public Room findById(int id) throws DataAccessException {
         String sql = "SELECT * FROM room where id_room = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)){
             stmt.setInt(1, id);
@@ -60,19 +58,19 @@ public class RoomIMP implements RoomRepository{
                             rs.getString("room_description")
                     );
                 }
+                return null;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DataAccessException("Error finding room by id: " + e.getMessage(), e);
         }
-        return null;
     }
 
     @Override
-    public List<Room> findAll() {
+    public List<Room> findAll() throws DataAccessException {
         String sql = "SELECT * FROM room;";
         List<Room> roomList = new ArrayList<>();
         try (PreparedStatement stmt = connection.prepareStatement(sql);
-        ResultSet rs = stmt.executeQuery()){
+             ResultSet rs = stmt.executeQuery()){
             while (rs.next()){
                 roomList.add(new Room(
                         rs.getInt("id_room"),
@@ -82,13 +80,11 @@ public class RoomIMP implements RoomRepository{
             }
             return roomList;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return new ArrayList<>();
-
+            throw new DataAccessException("Error finding all rooms: " + e.getMessage(), e);
         }
     }
 
-    public Room findRoomByName(String room){
+    public Room findRoomByName(String room) throws DataAccessException {
         String sql = "SELECT * FROM room where room = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)){
             stmt.setString(1, room);
@@ -100,10 +96,10 @@ public class RoomIMP implements RoomRepository{
                             rs.getString("room_description")
                     );
                 }
+                return null;
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new DataAccessException("Error finding room by name: " + e.getMessage(), e);
         }
-        return null;
     }
 }

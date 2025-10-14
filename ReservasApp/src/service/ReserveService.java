@@ -1,27 +1,41 @@
 package service;
 
 import dao.Reserve.ReserveRepository;
+import error.DataAccessException;
+import error.ServiceException;
 import model.Reserve;
 
 import java.util.List;
 
 public class ReserveService {
 
-    private ReserveRepository reserveRepository;
+    private final ReserveRepository reserveRepository;
 
     public ReserveService(ReserveRepository reserveRepository) {
         this.reserveRepository = reserveRepository;
     }
 
     public Reserve insert(Reserve reserve){
-        return reserveRepository.insert(reserve);
+        try {
+            return reserveRepository.insert(reserve);
+        } catch (DataAccessException e) {
+            throw new ServiceException("Failed to create reserve: " + e.getMessage(), e);
+        }
     }
 
     public Reserve findById(int id){
-        return reserveRepository.findById(id);
+        try {
+            return reserveRepository.findById(id);
+        } catch (DataAccessException e) {
+            throw new ServiceException("Failed to get reserve by id: " + e.getMessage(), e);
+        }
     }
 
     public List<Reserve> findAll(){
-        return reserveRepository.findAll();
+        try {
+            return reserveRepository.findAll();
+        } catch (DataAccessException e) {
+            throw new ServiceException("Failed to get all reserves: " + e.getMessage(), e);
+        }
     }
 }

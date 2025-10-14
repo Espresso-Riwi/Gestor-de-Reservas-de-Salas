@@ -23,13 +23,24 @@ public class Reserve {
         setUser_id(user_id);
     }
 
-    public Reserve(String room, Date date, Time end_Time, Time start_Time, String dni) {
+    public Reserve(int id_Reserve, String room, Date date, Time start_Time,  Time end_Time, String dni) {
+        setId_Reserve(id_Reserve);
         setRoom(room);
         setDate(date);
         setEnd_Time(end_Time);
         setStart_Time(start_Time);
         setDni(dni);
     }
+
+    public Reserve(String room, Date date, Time start_Time,  Time end_Time, String dni) {
+        setRoom(room);
+        setDate(date);
+        setEnd_Time(end_Time);
+        setStart_Time(start_Time);
+        setDni(dni);
+    }
+
+
 
 
     public String getRoom() {
@@ -98,7 +109,12 @@ public class Reserve {
 
     @Override
     public String toString() {
-        return "";
+        return "Reserve ID: " + id_Reserve +
+               "\nRoom: " + (room != null ? room : id_Room) +
+               "\nDate: " + date +
+               "\nStart Time: " + start_Time +
+               "\nEnd Time: " + end_Time +
+               "\nUser DNI: " + (dni != null ? dni : "ID: " + user_id) +
+               "\n\n";
     }
 }
-

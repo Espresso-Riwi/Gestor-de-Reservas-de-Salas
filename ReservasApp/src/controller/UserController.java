@@ -1,6 +1,7 @@
 package controller;
 
 import error.BadRequestException;
+import error.ConflictException;
 import error.ServiceException;
 import http.HttpResponse;
 import model.User;
@@ -30,11 +31,11 @@ public class UserController {
             }
 
             if (Validations.userExist(dni)){
-                return HttpResponse.buildResponse("User with this DNI already exists", 409);
+                throw new ConflictException("User with this DNI already exists");
             }
 
             if (Validations.emailExist(email)){
-                return HttpResponse.buildResponse("User with this Email already exists", 409);
+                throw new ConflictException("User with this email already exists");
             }
 
             User user = new User(name, dni, email);
@@ -46,10 +47,11 @@ public class UserController {
                 throw new ServiceException("There is a problem with the server");
             }
 
-
-        } catch (Exception e) {
+        } catch (BadRequestException | ConflictException | ServiceException e) {
             int status = HttpResponse.getStatusCode(e);
             return HttpResponse.buildResponse(e.getMessage(), status);
+        } catch (Exception e) {
+            return HttpResponse.buildResponse("Internal server error", 500);
         }
     }
 

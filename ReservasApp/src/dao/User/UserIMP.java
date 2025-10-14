@@ -1,5 +1,6 @@
 package dao.User;
 
+import error.DataAccessException;
 import model.User;
 
 import java.sql.*;
@@ -15,7 +16,7 @@ public class UserIMP implements UserRepository{
     }
 
     @Override
-    public User insert(User user) {
+    public User insert(User user) throws DataAccessException {
         String sql = "INSERT INTO user (name, dni, email) VALUES (?, ?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, user.getName());
@@ -28,15 +29,14 @@ public class UserIMP implements UserRepository{
                     user.setUser_id(rs.getInt(1));
                 }
             }
-            return user; // 201
+            return user;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return null; // 400 o 500
+            throw new DataAccessException("Error inserting user: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public User update(User user) {
+    public User update(User user) throws DataAccessException {
         String sql = "UPDATE user SET name = ?, dni = ?, email = ? WHERE user_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, user.getName());
@@ -46,30 +46,28 @@ public class UserIMP implements UserRepository{
 
             int rows = stmt.executeUpdate();
             if (rows > 0) {
-                return user; // 200 OK
+                return user;
             }
             return null;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
+            throw new DataAccessException("Error updating user: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public boolean delete(int id) {
+    public boolean delete(int id) throws DataAccessException {
         String sql = "DELETE FROM user WHERE user_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
             int rows = stmt.executeUpdate();
-            return rows > 0; // 200 OK, 404 Not Found
+            return rows > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DataAccessException("Error deleting user: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public User findById(int id) {
+    public User findById(int id) throws DataAccessException {
         String sql = "SELECT * FROM user WHERE user_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -82,16 +80,15 @@ public class UserIMP implements UserRepository{
                             rs.getString("email")
                     );
                 }
-                return null; // 404 Not Found
+                return null;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
+            throw new DataAccessException("Error finding user by id: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public List<User> findAll() {
+    public List<User> findAll() throws DataAccessException {
         String sql = "SELECT * FROM user";
         List<User> users = new ArrayList<>();
         try (PreparedStatement stmt = connection.prepareStatement(sql);
@@ -104,53 +101,51 @@ public class UserIMP implements UserRepository{
                         rs.getString("email")
                 ));
             }
-            return users; // 200 OK
+            return users;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return new ArrayList<>();
+            throw new DataAccessException("Error finding all users: " + e.getMessage(), e);
         }
     }
 
-
     @Override
-    public User findByDni(String dni) {
+    public User findByDni(String dni) throws DataAccessException {
         String sql = "SELECT * FROM user WHERE dni = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, dni);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return new User(
+                            rs.getInt("user_id"),
                             rs.getString("name"),
                             rs.getString("dni"),
                             rs.getString("email")
                     );
                 }
-                return null; // 404 Not Found
+                return null;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
+            throw new DataAccessException("Error finding user by DNI: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public User findByEmail(String email) {
+    public User findByEmail(String email) throws DataAccessException {
         String sql = "SELECT * FROM user WHERE email = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, email);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return new User(
+                            rs.getInt("user_id"),
                             rs.getString("name"),
                             rs.getString("dni"),
                             rs.getString("email")
                     );
                 }
-                return null; // 404 Not Found
+                return null;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
+            throw new DataAccessException("Error finding user by email: " + e.getMessage(), e);
         }
     }
 }

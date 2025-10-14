@@ -1,10 +1,9 @@
 package dao.Room;
 
 import dao.DAO;
+import error.DataAccessException;
 import model.Room;
 
-import java.util.List;
-
 public interface RoomRepository extends DAO<Room> {
-    Room findRoomByName(String room);
+    Room findRoomByName(String room) throws DataAccessException;
 }
